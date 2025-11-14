@@ -1,10 +1,5 @@
-LIB_LIST = -llapack -lblas
-
-# Above is the location of the blas library which is called by lublas2
-# The filename with full path for this library is /usr/lib/libblas.a
-# Since it is in /usr/lib we do not need to specify a path.
-# The compiler looks there automatically.
-F95 = gfortran
+LIB_LIST = #-llapack -lblas
+F95 = ftn #gfortran
 OPT = 
 
 all:test1D
@@ -38,7 +33,5 @@ norm.o: norm.f90
 	
 test1D: test1D.o exactsoln.o FTCS.o FTCSmatrix.o BTCSmatrix.o CNmatrix.o BTCS_rhs.o CN_rhs.o norm.o
 	 $(F95) -o test1D test1D.o exactsoln.o FTCS.o FTCSmatrix.o BTCSmatrix.o CNmatrix.o BTCS_rhs.o CN_rhs.o norm.o  $(LIB_LIST)
-
-# Note that the blas are only used in the linking step
 clean: 
 	rm -rf *~ *.o *.mod core  

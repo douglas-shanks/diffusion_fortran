@@ -45,7 +45,7 @@ WRITE(*,*) '---------------------What is Nt-----------------------------------'
 READ(*,*) Nt
 WRITE(*,*)
 if (Nx<1 .or. Nt<1) then
-	print *, "Nx and Nt must be positive "
+        print *, "Nx and Nt must be positive "
     stop
 endif
 
@@ -89,17 +89,15 @@ call FTCSmatrix(Aftcs,alpha,tmax,Nx,Nt)
 
 ! Initial solution, u_0
 do i = 1,Nx
-	xx = (i-1)*hx
-	Uftcs(1,i) = SIN(PI*real(xx))
+        xx = (i-1)*hx
+        Uftcs(1,i) = SIN(PI*real(xx))
 end do
 
 ! Then it should just be a case of U^{j} = A*U{j-1}
 do j=2,Nt
-
-	xftcs = Uftcs(j-1,:)
-  	call dgemv('Nx',Nx,Nx,alpha1,Aftcs,Nx,xftcs,1,beta1,yftcs,1)
-	Uftcs(j,:) = yftcs
-	
+        xftcs = Uftcs(j-1,:)
+        call dgemv('Nx',Nx,Nx,alpha1,Aftcs,Nx,xftcs,1,beta1,yftcs,1)
+        Uftcs(j,:) = yftcs
 end do
 
 ! enforce boundary conditions
@@ -111,12 +109,12 @@ call norm(errorftcs,Uexact,Uftcs,Nt,Nx)
 
 write(*,*)
 write(*,*) '------------------------------------------------------------------'
-print*,    '----------------------- FTCS Solution ----------------------------'
+write(*,*) '----------------------- FTCS Solution ----------------------------'
 write(*,*) '------------------------------------------------------------------'
 write(*,*)
 write(*,*) '-------------------- Error ---------------------------------------'
 write(*,*)
-print*, errorftcs	 
+print*, errorftcs
 write(*,*) '------------------------------------------------------------------'
 write(*,*)
 
@@ -126,26 +124,24 @@ write(*,*)
 
 ! Initial solution, u_0
 do i = 1,Nx
-	xx = (i-1)*hx
-	Ubtcs(1,i) = SIN(PI*real(xx))
+        xx = (i-1)*hx
+        Ubtcs(1,i) = SIN(PI*real(xx))
 end do
 
 ! Then it should just be a case of A U^{j} = (1/dt)U{j-1}
 do j=2,Nt
-	! Make BTCS matrix and RHS (This has to be done at each
-	! iterate as apparetnly dgesv changes the matrix!
-	call BTCSmatrix(Abtcs,alpha,tmax,Nx,Nt)
-	
-	do  i = 1,Nx
-    	xbtcs(i) = Ubtcs(j-1,i)
-	end do
-	!xbtcs = Ubtcs(j-1,:)
-	!call BTCS_rhs(xbtcs,Nx,Nt,tmax)
+        ! Make BTCS matrix and RHS (This has to be done at each
+        ! iterate as apparetnly dgesv changes the matrix!
+        call BTCSmatrix(Abtcs,alpha,tmax,Nx,Nt)
+        do  i = 1,Nx
+                xbtcs(i) = Ubtcs(j-1,i)
+        end do
+        !xbtcs = Ubtcs(j-1,:)
+        !call BTCS_rhs(xbtcs,Nx,Nt,tmax)
 
-	! now solve, and produce output information
-  	call dgesv(Nx,1,Abtcs,Nx,ipiv1,xbtcs,Nx,info1)    
-	Ubtcs(j,:) = xbtcs	
-	
+        ! now solve, and produce output information
+        call dgesv(Nx,1,Abtcs,Nx,ipiv1,xbtcs,Nx,info1)    
+        Ubtcs(j,:) = xbtcs
 end do
 
 ! enforce boundary conditions
@@ -156,12 +152,12 @@ Ubtcs(:,Nx)= 0.0
 call norm(errorbtcs,Uexact,Ubtcs,Nt,Nx)
 
 write(*,*) '------------------------------------------------------------------'
-print*,    '------------------------ BTCS Solution ---------------------------'
+write(*,*) '------------------------ BTCS Solution ---------------------------'
 write(*,*) '------------------------------------------------------------------'
 write(*,*)
 write(*,*) '--------------------- Error --------------------------------------'
-print*,
-print*, errorbtcs	 
+write(*,*)
+print*, errorbtcs 
 write(*,*) '------------------------------------------------------------------'
 write(*,*)
 
@@ -171,29 +167,28 @@ write(*,*)
 
 ! Initial solution, u_0
 do i = 1,Nx
-	xx = (i-1)*hx
-	Ucn(1,i) = SIN(PI*real(xx))
+        xx = (i-1)*hx
+        Ucn(1,i) = SIN(PI*real(xx))
 end do
 
 do j=2,Nt
 
-	! Make CN matrix and RHS (This has to be done at each
-	! iterate as apparetnly dgesv changes the matrix!
-	call CNmatrix(Acn,alpha,tmax,Nx,Nt)
-	
-	! make the rhs
-	xcn(1) = Ucn(j-1,1)
-	do  i = 2,Nx-1
-    	xcn(i) =  R1*Ucn(j-1,i+1) + 2.0_8*(1.0_8 - R1)*Ucn(j-1,i) + R1*Ucn(j-1,i-1)
-	end do
-	xcn(Nx) = Ucn(j-1,Nx)
-	!xcn = Ucn(j-1,:)
-	!call CN_rhs(xcn,Ucn(j-1,Nx),Nx,Nt,tmax)
+        ! Make CN matrix and RHS (This has to be done at each
+        ! iterate as apparetnly dgesv changes the matrix!
+        call CNmatrix(Acn,alpha,tmax,Nx,Nt)
+        
+        ! make the rhs
+        xcn(1) = Ucn(j-1,1)
+        do  i = 2,Nx-1
+                xcn(i) =  R1*Ucn(j-1,i+1) + 2.0_8*(1.0_8 - R1)*Ucn(j-1,i) + R1*Ucn(j-1,i-1)
+        end do
+        xcn(Nx) = Ucn(j-1,Nx)
+        !xcn = Ucn(j-1,:)
+        !call CN_rhs(xcn,Ucn(j-1,Nx),Nx,Nt,tmax)
 
-	! now solve, and produce output information
-  	call dgesv(Nx,1,Acn,Nx,ipiv2,xcn,Nx,info2)  
-	Ucn(j,:) = xcn
- 
+        ! now solve, and produce output information
+        call dgesv(Nx,1,Acn,Nx,ipiv2,xcn,Nx,info2)  
+        Ucn(j,:) = xcn
 end do
 
 ! enforce boundary conditions
@@ -204,11 +199,11 @@ end do
 call norm(errorcn,Uexact,Ucn,Nt,Nx)
 
 write(*,*) '------------------------------------------------------------------'
-print*,     '------------------------ CN Solution -----------------------------'
+write(*,*)     '------------------------ CN Solution -----------------------------'
 write(*,*) '------------------------------------------------------------------'
 write(*,*)
 write(*,*) '--------------------- Error --------------------------------------'
-print*,
+write(*,*)
 print*, errorcn	 
 write(*,*) '------------------------------------------------------------------'
 write(*,*)
