@@ -1,5 +1,7 @@
 subroutine BTCS_rhs(b,Nx,Nt,tmax)
 
+implicit none
+
 ! finds the right-hand side vector in the approximation of Poisson's 
 ! equation on the unit square
 
@@ -13,7 +15,7 @@ hx = 1.0_8/real(Nx-1,8)
 ht = tmax/real(Nt-1,8)
 
 do  i = 1,Nx
-    b(i) = (1.0/ht)*b(i)
+  b(i) = (1.0_8/ht)*b(i)
 end do
  
 end subroutine BTCS_rhs
